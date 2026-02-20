@@ -14,8 +14,8 @@ export class AegisAgent {
         };
 
         this.tasks = JSON.parse(localStorage.getItem('aegis_tasks')) || [
-            { id: 1, title: 'Review Project Implementation Plan', time: '10:00 AM', category: 'Work', completed: false },
-            { id: 2, title: 'Design System Optimization', time: '2:00 PM', category: 'Design', completed: false }
+            { id: 1, title: 'Review Project Implementation Plan', time: '10:00 AM', hour: 10, category: 'Work', completed: false },
+            { id: 2, title: 'Design System Optimization', time: '2:00 PM', hour: 14, category: 'Design', completed: false }
         ];
     }
 
@@ -25,10 +25,20 @@ export class AegisAgent {
     }
 
     addTask(title, time, category) {
+        // Simple hour parser
+        let hour = 12;
+        if (time.includes(':')) {
+            hour = parseInt(time.split(':')[0]);
+            const ampm = time.toLowerCase();
+            if (ampm.includes('pm') && hour < 12) hour += 12;
+            if (ampm.includes('am') && hour === 12) hour = 0;
+        }
+
         const newTask = {
             id: Date.now(),
             title,
             time,
+            hour,
             category,
             completed: false
         };
@@ -47,40 +57,31 @@ export class AegisAgent {
     }
 
     async getInsights() {
-        // Simulated AI Insight logic
         const activeTasks = this.tasks.filter(t => !t.completed).length;
         const insights = [];
-
         if (activeTasks > 3) {
             insights.push({
                 text: `You have ${activeTasks} active tasks. I suggest prioritizing the "High" impact ones first to maintain momentum.`,
                 type: 'priority'
             });
         }
-
         insights.push({
             text: "Based on your routine, the best time for deep work today is between 2:00 PM and 4:00 PM.",
             type: 'schedule'
         });
-
         insights.push({
             text: "Don't forget to take a 5-minute break. You've been focusing for a while.",
             type: 'health'
         });
-
         return insights;
     }
 
     async processNaturalLanguage(input) {
-        // Mock for natural language processing
-        // In a real app, this would call the Gemini API
         const lowerInput = input.toLowerCase();
-
         if (lowerInput.includes('add task')) {
             const title = input.replace(/add task/i, '').trim();
-            return { action: 'ADD_TASK', data: { title, time: 'TBD', category: 'General' } };
+            return { action: 'ADD_TASK', data: { title, time: '12:00 PM', category: 'General' } };
         }
-
         return { action: 'CHAT', message: "I'm processing that. How else can I help you today?" };
     }
 
